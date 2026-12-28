@@ -1,0 +1,105 @@
+# config.yaml
+# Copy this file to config.yaml and fill in real values. config.yaml is
+# gitignored because it holds secrets (OIDC client secret, Flask secret key).
+
+# Server configuration
+server:
+  port: 9150
+  host: "0.0.0.0"  # IP address to listen on
+  # Enables Flask's interactive debugger/reloader. Never set true when
+  # reachable from outside localhost - the debugger allows RCE.
+  debug: false
+  # Marks session/OIDC cookies Secure (HTTPS-only). Keep true in production
+  # (behind Traefik/TLS). Set false only for local plain-HTTP testing, or
+  # the browser will silently drop the cookie and sessions won't persist.
+  secure_cookies: true
+
+# progression rules
+progression:
+  new_level_multiplier: 3  # Multiplies the weight of new actions when a level unlocks
+  actions_per_level_per_player: 3  # Each player must complete this many actions before the level advances
+
+# A strong, random secret key for Flask session management.
+# You can generate one using: python -c 'import os; print(os.urandom(24).hex())'
+app_secret_key: "CHANGE_ME"
+
+# OIDC Authentication configuration (for PocketID, etc.)
+oidc:
+  enabled: true
+  # Replace these with your actual credentials from PocketID
+  client_id: "CHANGE_ME"
+  client_secret: "CHANGE_ME"
+  # This is the discovery URL for your OIDC provider.
+  # You can usually find this in your provider's developer documentation.
+  issuer_url: "https://your-oidc-provider.example.com"
+
+# Action definitions
+# The key (e.g., 'kiss') is the action's name and must match the image folder name.
+actions:
+  kiss:
+    description: "A gentle or passionate touch with the lips."
+    weight: 1
+    level: 1
+  remove:
+    description: "Remove a piece of clothing or item from your partner."
+    weight: 2
+    level: 1
+    # 'clothing' = cap at the target's declared clothing-item count (asked at
+    # join time); stops being offered against a player once they're stripped.
+    max_uses_per_target: clothing
+  caress:
+    description: "Caress your partner gently, wherever you want."
+    weight: 1
+    level: 1
+  suck:
+    description: "Suck on your partner, no marks..."
+    weight: 1
+    level: 2
+  massage:
+    description: "Sensually massage your partner."
+    weight: 1
+    level: 1
+  tickle:
+    description: "Use a feather, scarf, or light touching to tickle your partner."
+    weight: 1
+    level: 2
+  grind:
+    description: "Fit yourself somewhere against your partner and grind."
+    weight: 1
+    level: 1
+  bind:
+    description: "Tie the hands, or more of your partner, refresh, and do that task as well."
+    weight: 1
+    level: 3
+  nibble:
+    description: "Find somewhere interesting on your partner and play with it with your teeth."
+    weight: 1
+    level: 3
+  swat:
+    description: "Your partner has been bad, give them a couple of swats somewhere sexy."
+    weight: 1
+    level: 4
+  toy:
+    description: "Pick a toy and use it on your partner, be creative."
+    weight: 1
+    level: 3
+  blindfold:
+    description: "Blindfold your partner, refresh, and do that task as well."
+    weight: 1
+    level: 4
+  words:
+    description: "Tell your partner something sexy. A story, a memory, anything you like."
+    weight: 1
+    level: 2
+  penetrate:
+    description: "Slip something into something else, slowly, no more than two strokes."
+    weight: 1
+    level: 4
+  butts:
+    description: "Play with your partners bare ass, let their reactions guide you."
+    weight: 1
+    level: 4
+  free-reign:
+    description: "Do whatever you want to your partner, within their normal boundaries."
+    weight: 1
+    level: 4

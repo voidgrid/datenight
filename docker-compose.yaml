@@ -1,0 +1,15 @@
+services:
+  datenight:
+    image: ghcr.io/voidgrid/datenight:latest
+    build: .
+    ports:
+      - "9150:9150"
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./data:/app/data
+      # Bind mount so images can be added/rearranged without rebuilding the
+      # image. Expects static/images/<action>/<level>/ (level = 1, 2, 3, ...
+      # matching config.yaml's progression levels); empty or missing level
+      # directories just fall back to the CSS dark-grey background.
+      - ./static/images:/app/static/images
+    restart: unless-stopped

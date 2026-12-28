@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nightime Together</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% if game.current_actor != current_user %}
+    <meta http-equiv="refresh" content="4">
+    {% endif %}
+
+    <style>
+        /* Turn controls are pushed to the bottom so they cover as little of
+           the picture as possible; the timer sits directly below them. */
+        #action-controls { display: flex; gap: 10px; margin-top: auto; margin-bottom: 8px; width: 100%; }
+        #action-controls button { flex-grow: 1; padding: 7px 10px; font-size: 0.9rem; font-weight: bold; border-radius: 6px; border: none; cursor: pointer; }
+        .skip-button { background-color: #6c757d; color: white; }
+        .complete-button { background-color: #28a745; color: white; }
+        .category-skip-form { width: 100%; margin-bottom: 8px; }
+        .category-skip-button { width: 100%; padding: 6px 10px; font-size: 0.8rem; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; background-color: #495057; color: white; }
+        #timer-container { margin-top: 0; }
+        .levelup-button { background-color: #17a2b8; color: white; }
+        #level-display { margin-left: auto; font-size: 1rem; font-weight: bold; opacity: 0.9; }
+        .header-buttons { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;}
+        .reset-button, .logout-button { padding: 5px 10px; font-size: 0.9rem; border: none; border-radius: 3px; cursor: pointer; color: white; }
+        .reset-button { background-color: #ffc107; color: #333; }
+        .end-button { background-color: #dc3545; }
+        .logout-button { background-color: #6c757d; }
+        .target-text { font-size: 1.4rem; color: #ffeb3b; text-transform: uppercase; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div id="bkg_div">
+        {% if game.media_url %}
+            {% if game.media_type == 'video' %}
+                <video autoplay loop muted playsinline class="background-video">
+                    <source src="{{ url_for('static', filename=game.media_url) }}" type="video/webm">
+                </video>
+            {% else %}
+                <div class="background-image" style="background-image: url('{{ url_for('static', filename=game.media_url) }}');"></div>
+            {% endif %}
+        {% endif %}
+
+        <div class="content-overlay">
+            <div class="user-header">
+                <span class="username">{{ current_user }} (Group Lvl {{ game.level }})</span>
+                <div class="header-buttons">
+                    {% if current_user == game.host %}
+                    <form action="{{ url_for('end_game') }}" method="post" style="margin: 0;">
+                        <button type="submit" class="logout-button end-button">End Session</button>
+                    </form>
+                    <form action="{{ url_for('level_up') }}" method="post" style="margin: 0;">
+                        <button type="submit" class="reset-button levelup-button" {% if game.level >= 4 %}disabled{% endif %}>Level Up</button>
+                    </form>
+                    <form action="{{ url_for('reset_game') }}" method="post" style="margin: 0;">
+                        <button type="submit" class="reset-button">Reset</button>
+                    </form>
+                    {% endif %}
+                    <form action="{{ url_for('leave_game') }}" method="post" style="margin: 0;">
+                        <button type="submit" class="logout-button">Leave</button>
+                    </form>
+                </div>
+            </div>
+
+            {% if game.current_actor == current_user %}
+                <h2 style="margin: 0 0 10px 0;">Your Turn!</h2>
+                <div class="target-text">Target: <b>{{ game.target_player }}</b></div>
+                <div id="random-element">Action: <b>{{ game.current_action }}</b></div>
+                <div id="description">{{ game.description }}</div>
+
+                <form id="action-controls" action="{{ url_for('next_action') }}" method="post">
+                    <button type="submit" name="decision" value="skip" class="skip-button">Skip</button>
+                    <button type="submit" name="decision" value="complete" class="complete-button">Complete</button>
+                </form>
+
+                <form class="category-skip-form" action="{{ url_for('category_skip') }}" method="post">
+                    <button type="submit" class="category-skip-button">Never show "{{ game.current_action }}" for me &mdash; new task</button>
+                </form>
+
+                <div id="timer-container">
+                    <input id="timeInput" type="number" min="1" value="90" /> seconds
+                    <button id="startButton">Start</button>
+                    <div id="timer">00:00</div>
+                </div>
+
+            {% else %}
+                <h2 style="margin: 0 0 10px 0; color: #ffeb3b;">{{ game.current_actor }}'s Turn</h2>
+                <div id="random-element">They are currently performing:</div>
+                <div class="target-text"><b>{{ game.current_action }}</b> on <b>{{ game.target_player }}</b></div>
+                <p style="margin-top: 20px; font-style: italic;">Wait for them to finish their turn...</p>
+            {% endif %}
+            
+        </div>
+
+        <audio id="beepSound" src="{{ url_for('static', filename='sounds/beep.mp3') }}"></audio>
+    </div>
+    <script src="{{ url_for('static', filename='js/timer.js') }}"></script>
+</body>
+</html>

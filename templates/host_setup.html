@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Session - Nightime Together</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .join-input {
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: none;
+            width: 100%;
+            text-align: center;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Welcome Host!</h2>
+        <p>Enter your name to start the session</p>
+        <form action="{{ url_for('create_session') }}" method="post" style="display: flex; flex-direction: column; align-items: center; max-width: 300px; margin: 0 auto;">
+            <input class="join-input" type="text" name="player_name" placeholder="Your Name" value="{{ default_name | default('') }}" required>
+            <input class="join-input" type="number" name="clothing_count" placeholder="Pieces of clothing you're wearing" min="0" required>
+            <button type="submit" class="login-button" style="background-color: #28a745; width: 100%;">Start Game</button>
+        </form>
+    </div>
+</body>
+</html>
