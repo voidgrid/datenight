@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nightime Together</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    
-    {% if game.current_actor != current_user %}
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    {{ if ne .Game.CurrentActor .User }}
     <meta http-equiv="refresh" content="4">
-    {% endif %}
+    {{ end }}
 
     <style>
         /* Turn controls are pushed to the bottom so they cover as little of
@@ -32,50 +32,50 @@
 </head>
 <body>
     <div id="bkg_div">
-        {% if game.media_url %}
-            {% if game.media_type == 'video' %}
+        {{ if .Media }}
+            {{ if eq .Game.MediaType "video" }}
                 <video autoplay loop muted playsinline class="background-video">
-                    <source src="{{ url_for('static', filename=game.media_url) }}" type="video/webm">
+                    <source src="{{ .Media }}" type="video/webm">
                 </video>
-            {% else %}
-                <div class="background-image" style="background-image: url('{{ url_for('static', filename=game.media_url) }}');"></div>
-            {% endif %}
-        {% endif %}
+            {{ else }}
+                <div class="background-image" style="background-image: url('{{ .Media }}');"></div>
+            {{ end }}
+        {{ end }}
 
         <div class="content-overlay">
             <div class="user-header">
-                <span class="username">{{ current_user }} (Group Lvl {{ game.level }})</span>
+                <span class="username">{{ .User }} (Group Lvl {{ .Game.Level }})</span>
                 <div class="header-buttons">
-                    {% if current_user == game.host %}
-                    <form action="{{ url_for('end_game') }}" method="post" style="margin: 0;">
+                    {{ if eq .User .Game.Host }}
+                    <form action="/end_game" method="post" style="margin: 0;">
                         <button type="submit" class="logout-button end-button">End Session</button>
                     </form>
-                    <form action="{{ url_for('level_up') }}" method="post" style="margin: 0;">
-                        <button type="submit" class="reset-button levelup-button" {% if game.level >= 4 %}disabled{% endif %}>Level Up</button>
+                    <form action="/level_up" method="post" style="margin: 0;">
+                        <button type="submit" class="reset-button levelup-button" {{ if ge .Game.Level 4 }}disabled{{ end }}>Level Up</button>
                     </form>
-                    <form action="{{ url_for('reset_game') }}" method="post" style="margin: 0;">
+                    <form action="/reset" method="post" style="margin: 0;">
                         <button type="submit" class="reset-button">Reset</button>
                     </form>
-                    {% endif %}
-                    <form action="{{ url_for('leave_game') }}" method="post" style="margin: 0;">
+                    {{ end }}
+                    <form action="/leave_game" method="post" style="margin: 0;">
                         <button type="submit" class="logout-button">Leave</button>
                     </form>
                 </div>
             </div>
 
-            {% if game.current_actor == current_user %}
+            {{ if eq .Game.CurrentActor .User }}
                 <h2 style="margin: 0 0 10px 0;">Your Turn!</h2>
-                <div class="target-text">Target: <b>{{ game.target_player }}</b></div>
-                <div id="random-element">Action: <b>{{ game.current_action }}</b></div>
-                <div id="description">{{ game.description }}</div>
+                <div class="target-text">Target: <b>{{ .Game.TargetPlayer }}</b></div>
+                <div id="random-element">Action: <b>{{ .Game.CurrentAction }}</b></div>
+                <div id="description">{{ .Game.Description }}</div>
 
-                <form id="action-controls" action="{{ url_for('next_action') }}" method="post">
+                <form id="action-controls" action="/next_action" method="post">
                     <button type="submit" name="decision" value="skip" class="skip-button">Skip</button>
                     <button type="submit" name="decision" value="complete" class="complete-button">Complete</button>
                 </form>
 
-                <form class="category-skip-form" action="{{ url_for('category_skip') }}" method="post">
-                    <button type="submit" class="category-skip-button">Never show "{{ game.current_action }}" for me &mdash; new task</button>
+                <form class="category-skip-form" action="/category_skip" method="post">
+                    <button type="submit" class="category-skip-button">Never show "{{ .Game.CurrentAction }}" for me &mdash; new task</button>
                 </form>
 
                 <div id="timer-container">
@@ -84,17 +84,17 @@
                     <div id="timer">00:00</div>
                 </div>
 
-            {% else %}
-                <h2 style="margin: 0 0 10px 0; color: #ffeb3b;">{{ game.current_actor }}'s Turn</h2>
+            {{ else }}
+                <h2 style="margin: 0 0 10px 0; color: #ffeb3b;">{{ .Game.CurrentActor }}'s Turn</h2>
                 <div id="random-element">They are currently performing:</div>
-                <div class="target-text"><b>{{ game.current_action }}</b> on <b>{{ game.target_player }}</b></div>
+                <div class="target-text"><b>{{ .Game.CurrentAction }}</b> on <b>{{ .Game.TargetPlayer }}</b></div>
                 <p style="margin-top: 20px; font-style: italic;">Wait for them to finish their turn...</p>
-            {% endif %}
-            
+            {{ end }}
+
         </div>
 
-        <audio id="beepSound" src="{{ url_for('static', filename='sounds/beep.mp3') }}"></audio>
+        <audio id="beepSound" src="/static/sounds/beep.mp3"></audio>
     </div>
-    <script src="{{ url_for('static', filename='js/timer.js') }}"></script>
+    <script src="/static/js/timer.js"></script>
 </body>
 </html>

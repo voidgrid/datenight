@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Game Lobby</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    
-    {% if not is_host %}
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    {{ if not .IsHost }}
     <meta http-equiv="refresh" content="3">
-    {% endif %}
-    
+    {{ end }}
+
     <style>
         .player-list { list-style: none; padding: 0; margin-bottom: 20px; font-size: 1.2rem; }
         .player-list li { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.2); }
@@ -22,34 +22,34 @@
 </head>
 <body>
     <div class="login-container">
-        <h2>Lobby Code: <span style="color: #ffeb3b; font-size: 2rem;">{{ game.code }}</span></h2>
+        <h2>Lobby Code: <span style="color: #ffeb3b; font-size: 2rem;">{{ .Game.Code }}</span></h2>
         <p>Give this code to your partner(s).</p>
-        
+
         <h3>Connected Players:</h3>
         <ul class="player-list">
-            {% for player in game.players %}
-            <li>{{ player }}{% if game.clothing_counts and game.clothing_counts.get(player) is not none %} <span style="opacity: 0.7; font-size: 0.9rem;">— {{ game.clothing_counts.get(player) }} clothing</span>{% endif %}</li>
-            {% endfor %}
+            {{ range .Players }}
+            <li>{{ .Name }}{{ if .Declared }} <span style="opacity: 0.7; font-size: 0.9rem;">— {{ .Clothing }} clothing</span>{{ end }}</li>
+            {{ end }}
         </ul>
 
         <div class="lobby-controls">
-            {% if is_host %}
-                <form action="{{ url_for('start_game') }}" method="POST">
+            {{ if .IsHost }}
+                <form action="/start_game" method="POST">
                     <button type="submit" class="lobby-btn btn-start">Start Game</button>
                 </form>
-                <form action="{{ url_for('end_game') }}" method="POST">
+                <form action="/end_game" method="POST">
                     <button type="submit" class="lobby-btn btn-end">End Session</button>
                 </form>
-            {% else %}
-                <form action="{{ url_for('leave_game') }}" method="POST">
+            {{ else }}
+                <form action="/leave_game" method="POST">
                     <button type="submit" class="lobby-btn btn-leave">Leave Lobby</button>
                 </form>
-            {% endif %}
+            {{ end }}
         </div>
-        
-        {% if not is_host %}
+
+        {{ if not .IsHost }}
         <p style="color: #ffeb3b; font-style: italic; margin-top: 20px;">Waiting for host to start the game...</p>
-        {% endif %}
+        {{ end }}
     </div>
 </body>
 </html>

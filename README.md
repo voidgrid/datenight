@@ -8,12 +8,13 @@ levels as the group completes more of them.
 ## Requirements
 
 - Docker + Docker Compose (recommended), **or**
-- Python 3.14 for running it directly
+- Go 1.27 for building it yourself
 
 ## Running with Docker
 
 ```sh
 cp config.yaml.example config.yaml   # then fill in real values, see below
+mkdir -p data && sudo chown -R 1000:1000 data
 docker compose up --build
 ```
 
@@ -21,6 +22,7 @@ Or, to run the published image instead of building locally:
 
 ```sh
 cp config.yaml.example config.yaml
+mkdir -p data && sudo chown -R 1000:1000 data
 docker compose pull
 docker compose up
 ```
@@ -30,14 +32,17 @@ The app listens on the port set in `config.yaml` (`server.port`, default
 is persisted to SQLite under `./data` (bind-mounted into the container),
 so it survives restarts.
 
+The container runs as user 1000, not root. That user must be able to write to `data/` and read `config.yaml` and
+`static/images/`. Up to v0.7 it ran as root, so an existing `data/` folder needs the `chown` above once.
+
 ## Running locally without Docker
 
 ```sh
-python3 -m venv .
 cp config.yaml.example config.yaml
-./bin/pip install -r requirements.txt
-./bin/python app.py
+go run ./cmd/datenight
 ```
+
+It reads `config.yaml`, `data/` and `static/images/` from the folder it is started in.
 
 ## Configuration
 
@@ -45,18 +50,23 @@ All configuration lives in `config.yaml` (gitignored — copy it from
 `config.yaml.example` and fill in real values; it holds secrets and is
 never committed):
 
-- `server` — host/port to listen on, plus `debug` and `secure_cookies`.
-  Leave `debug: false` and `secure_cookies: true` unless you're testing
-  locally over plain HTTP (secure cookies won't be sent over HTTP, so
-  sessions won't persist).
-- `app_secret_key` — signs Flask's session cookie. Generate one with
-  `python -c 'import os; print(os.urandom(24).hex())'`.
+- `server` — host/port to listen on, and `secure_cookies`. Leave
+  `secure_cookies: true` unless you're testing locally over plain HTTP
+  (secure cookies won't be sent over HTTP, so sessions won't persist).
+  `public_url` is optional, see below.
+- `app_secret_key` — signs the session cookies. Generate one with
+  `openssl rand -hex 32`.
 - `oidc` — optional. If `enabled: true`, hosting a game requires login via
   an OIDC provider (tested against [PocketID](https://github.com/pocket-id/pocket-id)).
   Joining a game never requires auth.
 - `progression` — thresholds for advancing between the four action levels.
 - `actions` — the action catalog: each key must match a directory under
   `static/images/<action>/`.
+
+### Login behind a proxy
+
+Register `https://<your address>/oidc/callback` with the OIDC provider. The app builds that address from the request, so
+the proxy has to pass on the host name and send `X-Forwarded-Proto: https`. If it does not, set `server.public_url`.
 
 ## Action media
 
@@ -77,6 +87,11 @@ remove or rearrange media without rebuilding.
 ## Images
 
 Each `v*` tag publishes `ghcr.io/voidgrid/datenight` through GitHub Actions.
+
+## Development
+
+Everything runs in Docker, so no Go install is needed: `scripts/test.sh`, `scripts/lint.sh`, `scripts/fmt.sh`,
+`scripts/vuln.sh` and `scripts/build.sh`. `pre-commit install` sets up the hooks.
 
 ## Notes
 

@@ -51,4 +51,5 @@ jobs:
         with:
           context: .
           push: true
+          build-args: VERSION=${{ github.ref_name }}
           tags: ${{ steps.tags.outputs.tags }}

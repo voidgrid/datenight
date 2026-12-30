@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Welcome - Nightime Together</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="/static/css/style.css">
     <style>
         .split-container {
             display: flex;
@@ -36,19 +36,19 @@
 <body>
     <div class="login-container">
         <h1>Nightime Together</h1>
-        
+
         <div class="split-container">
             <div class="column">
                 <h3>Host a Game</h3>
                 <p>Login to create a session</p>
-                <a href="{{ url_for('host_login') }}" class="login-button">Passkey Login</a>
+                <a href="/host_login" class="login-button">Passkey Login</a>
             </div>
 
             <div class="column">
                 <h3>Join a Game</h3>
                 <p>Enter details from host</p>
-                <form action="{{ url_for('join_game') }}" method="POST" style="display: flex; flex-direction: column;">
-                    <input class="join-input" type="text" name="session_code" placeholder="5-Digit Code" required>
+                <form action="/join_game" method="POST" style="display: flex; flex-direction: column;">
+                    <input class="join-input" type="text" name="session_code" placeholder="5-Digit Code" value="{{ .Code }}" required>
                     <input class="join-input" type="text" name="player_name" placeholder="Your Name" required>
                     <input class="join-input" type="number" name="clothing_count" placeholder="Pieces of clothing worn" min="0" required>
                     <button type="submit" class="login-button" style="background-color: #28a745;">Join Lobby</button>
