@@ -10,8 +10,8 @@ server:
   # (behind Traefik/TLS). Set false only for local plain-HTTP testing, or
   # the browser will silently drop the cookie and sessions won't persist.
   secure_cookies: true
-  # Optional: the address players use. Without it, it comes from each request
-  # and the proxy's X-Forwarded-Proto header.
+  # The address players use. Set this when running behind a proxy. Without it,
+  # it comes from each request and the proxy's X-Forwarded-Proto header.
   # public_url: "https://datenight.example.com"
 
 # progression rules
